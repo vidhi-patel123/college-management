@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import Layout from "../../components/Layout";
 import "./AdminDashboard.css";
-
 export default function AdminDashboard() {
     const [students, setStudents] = useState([]);
     const [teachers, setTeachers] = useState([]);
+    const [subjects, setSubjects] = useState([]);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -16,15 +16,18 @@ export default function AdminDashboard() {
                 setLoading(true);
                 setError("");
 
-                // Get students
-                const studentsResponse = await api.get("/students/");
+                // =========================
+                // STUDENTS
+                // =========================
+
+                const studentsResponse =
+                    await api.get("/students/");
 
                 console.log(
-                    "Students API:",
+                    "Students:",
                     studentsResponse.data
                 );
 
-                // Handle different possible API response formats
                 if (Array.isArray(studentsResponse.data)) {
                     setStudents(studentsResponse.data);
                 } else if (
@@ -35,15 +38,18 @@ export default function AdminDashboard() {
                     setStudents(
                         studentsResponse.data.students
                     );
-                } else {
-                    setStudents([]);
                 }
 
-                // Get teachers
-                const teachersResponse = await api.get("/teachers/");
+
+                // =========================
+                // TEACHERS
+                // =========================
+
+                const teachersResponse =
+                    await api.get("/teachers/");
 
                 console.log(
-                    "Teachers API:",
+                    "Teachers:",
                     teachersResponse.data
                 );
 
@@ -57,8 +63,31 @@ export default function AdminDashboard() {
                     setTeachers(
                         teachersResponse.data.teachers
                     );
-                } else {
-                    setTeachers([]);
+                }
+
+
+                // =========================
+                // SUBJECTS
+                // =========================
+
+                const subjectsResponse =
+                    await api.get("/subjects/");
+
+                console.log(
+                    "Subjects:",
+                    subjectsResponse.data
+                );
+
+                if (Array.isArray(subjectsResponse.data)) {
+                    setSubjects(subjectsResponse.data);
+                } else if (
+                    Array.isArray(
+                        subjectsResponse.data?.subjects
+                    )
+                ) {
+                    setSubjects(
+                        subjectsResponse.data.subjects
+                    );
                 }
 
             } catch (err) {
@@ -93,31 +122,38 @@ export default function AdminDashboard() {
         loadDashboard();
     }, []);
 
+
+    // =========================
+    // TOTAL COUNTS
+    // =========================
+
     const totalStudents = students.length;
     const totalTeachers = teachers.length;
+    const totalSubjects = subjects.length;
+
 
     return (
         <Layout>
 
             <div className="admin-dashboard">
 
-                {/* Header */}
+                {/* HEADER */}
+
                 <div className="dashboard-header">
 
-                    <div>
-                        <h1>
-                            Admin Dashboard
-                        </h1>
+                    <h1>
+                        Admin Dashboard
+                    </h1>
 
-                        <p>
-                            College Management System
-                        </p>
-                    </div>
+                    <p>
+                        College Management System
+                    </p>
 
                 </div>
 
 
-                {/* Error */}
+                {/* ERROR */}
+
                 {error && (
                     <div className="dashboard-error">
                         ⚠️ {error}
@@ -125,19 +161,26 @@ export default function AdminDashboard() {
                 )}
 
 
-                {/* Loading */}
+                {/* LOADING */}
+
                 {loading ? (
+
                     <div className="dashboard-loading">
                         Loading dashboard...
                     </div>
+
                 ) : (
 
                     <>
 
-                        {/* Statistics */}
+                        {/* =========================
+                            STAT CARDS
+                        ========================= */}
+
                         <div className="dashboard-stats">
 
-                            {/* Students */}
+                            {/* STUDENTS */}
+
                             <div className="dashboard-card">
 
                                 <div className="card-icon">
@@ -157,7 +200,8 @@ export default function AdminDashboard() {
                             </div>
 
 
-                            {/* Teachers */}
+                            {/* TEACHERS */}
+
                             <div className="dashboard-card">
 
                                 <div className="card-icon">
@@ -177,7 +221,8 @@ export default function AdminDashboard() {
                             </div>
 
 
-                            {/* Courses - temporary */}
+                            {/* SUBJECTS */}
+
                             <div className="dashboard-card">
 
                                 <div className="card-icon">
@@ -186,11 +231,11 @@ export default function AdminDashboard() {
 
                                 <div>
                                     <p>
-                                        Total Courses
+                                        Total Subjects
                                     </p>
 
                                     <h2>
-                                        -
+                                        {totalSubjects}
                                     </h2>
                                 </div>
 
@@ -199,19 +244,25 @@ export default function AdminDashboard() {
                         </div>
 
 
-                        {/* Students section */}
+                        {/* =========================
+                            SUBJECT LIST
+                        ========================= */}
+
                         <div className="dashboard-section">
 
                             <div className="section-title">
+
                                 <h2>
-                                    Recent Students
+                                    Subjects
                                 </h2>
+
                             </div>
 
-                            {students.length === 0 ? (
+
+                            {subjects.length === 0 ? (
 
                                 <p className="empty-message">
-                                    No students found.
+                                    No subjects found.
                                 </p>
 
                             ) : (
@@ -223,49 +274,55 @@ export default function AdminDashboard() {
                                         <thead>
 
                                             <tr>
-                                                <th>ID</th>
-                                                <th>Username</th>
-                                                <th>Email</th>
-                                                <th>Course</th>
+
+                                                <th>
+                                                    ID
+                                                </th>
+
+                                                <th>
+                                                    Subject Name
+                                                </th>
+
+                                                <th>
+                                                    Code
+                                                </th>
+
                                             </tr>
 
                                         </thead>
 
+
                                         <tbody>
 
-                                            {students
-                                                .slice(0, 5)
-                                                .map((student) => (
+                                            {subjects
+                                                .slice(0, 10)
+                                                .map((subject) => (
 
                                                     <tr
                                                         key={
-                                                            student.id
+                                                            subject.id
                                                         }
                                                     >
 
                                                         <td>
                                                             {
-                                                                student.id
+                                                                subject.id
                                                             }
                                                         </td>
 
                                                         <td>
                                                             {
-                                                                student.username ||
+                                                                subject.name ||
+                                                                subject.subject_name ||
+                                                                subject.title ||
                                                                 "-"
                                                             }
                                                         </td>
 
                                                         <td>
                                                             {
-                                                                student.email ||
-                                                                "-"
-                                                            }
-                                                        </td>
-
-                                                        <td>
-                                                            {
-                                                                student.course ||
+                                                                subject.code ||
+                                                                subject.subject_code ||
                                                                 "-"
                                                             }
                                                         </td>
@@ -285,13 +342,88 @@ export default function AdminDashboard() {
                         </div>
 
 
-                        {/* Teachers section */}
+                        {/* =========================
+                            STUDENTS
+                        ========================= */}
+
                         <div className="dashboard-section">
 
                             <div className="section-title">
-                                <h2>
-                                    Recent Teachers
-                                </h2>
+                                <h2>Recent Students</h2>
+                            </div>
+
+                            {students.length === 0 ? (
+
+                                <p className="empty-message">
+                                    No students found.
+                                </p>
+
+                            ) : (
+
+                                <div className="dashboard-table-wrapper">
+
+                                    <table className="dashboard-table">
+
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Username</th>
+                                                <th>Email</th>
+                                                <th>Course</th>
+                                            </tr>
+                                        </thead>
+
+                                        <tbody>
+
+                                            {students.slice(0, 5).map((student) => (
+
+                                                <tr key={student.id}>
+
+                                                    <td>
+                                                        {student.id}
+                                                    </td>
+
+                                                    <td>
+                                                        {student.username ||
+                                                            student.user?.username ||
+                                                            "-"}
+                                                    </td>
+
+                                                    <td>
+                                                        {student.email ||
+                                                            student.user?.email ||
+                                                            "-"}
+                                                    </td>
+
+                                                    <td>
+                                                        {student.course ||
+                                                            student.course_name ||
+                                                            "-"}
+                                                    </td>
+
+                                                </tr>
+
+                                            ))}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            )}
+
+                        </div>
+
+
+                        {/* =========================
+                            TEACHERS
+                        ========================= */}
+
+                        <div className="dashboard-section">
+
+                            <div className="section-title">
+                                <h2>Recent Teachers</h2>
                             </div>
 
                             {teachers.length === 0 ? (
@@ -307,58 +439,45 @@ export default function AdminDashboard() {
                                     <table className="dashboard-table">
 
                                         <thead>
-
                                             <tr>
                                                 <th>ID</th>
                                                 <th>Username</th>
                                                 <th>Email</th>
                                                 <th>Department</th>
                                             </tr>
-
                                         </thead>
 
                                         <tbody>
 
-                                            {teachers
-                                                .slice(0, 5)
-                                                .map((teacher) => (
+                                            {teachers.slice(0, 5).map((teacher) => (
 
-                                                    <tr
-                                                        key={
-                                                            teacher.id
-                                                        }
-                                                    >
+                                                <tr key={teacher.id}>
 
-                                                        <td>
-                                                            {
-                                                                teacher.id
-                                                            }
-                                                        </td>
+                                                    <td>
+                                                        {teacher.id}
+                                                    </td>
 
-                                                        <td>
-                                                            {
-                                                                teacher.username ||
-                                                                "-"
-                                                            }
-                                                        </td>
+                                                    <td>
+                                                        {teacher.username ||
+                                                            teacher.user?.username ||
+                                                            "-"}
+                                                    </td>
 
-                                                        <td>
-                                                            {
-                                                                teacher.email ||
-                                                                "-"
-                                                            }
-                                                        </td>
+                                                    <td>
+                                                        {teacher.email ||
+                                                            teacher.user?.email ||
+                                                            "-"}
+                                                    </td>
 
-                                                        <td>
-                                                            {
-                                                                teacher.department ||
-                                                                "-"
-                                                            }
-                                                        </td>
+                                                    <td>
+                                                        {teacher.department ||
+                                                            teacher.department_name ||
+                                                            "-"}
+                                                    </td>
 
-                                                    </tr>
+                                                </tr>
 
-                                                ))}
+                                            ))}
 
                                         </tbody>
 

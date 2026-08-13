@@ -4,6 +4,11 @@
     background: #f5f7fb;
 }
 
+
+/* =========================
+   HEADER
+========================= */
+
 .dashboard-header {
     margin-bottom: 30px;
 }
@@ -11,16 +16,20 @@
 .dashboard-header h1 {
     margin: 0;
     font-size: 30px;
+    font-weight: 700;
     color: #1f2937;
 }
 
 .dashboard-header p {
     margin-top: 8px;
     color: #6b7280;
+    font-size: 15px;
 }
 
 
-/* ERROR */
+/* =========================
+   ERROR
+========================= */
 
 .dashboard-error {
     padding: 15px 20px;
@@ -28,10 +37,13 @@
     border-radius: 8px;
     background: #fee2e2;
     color: #991b1b;
+    border: 1px solid #fecaca;
 }
 
 
-/* LOADING */
+/* =========================
+   LOADING
+========================= */
 
 .dashboard-loading {
     padding: 40px;
@@ -40,7 +52,9 @@
 }
 
 
-/* STATISTICS */
+/* =========================
+   STATISTICS
+========================= */
 
 .dashboard-stats {
     display: grid;
@@ -50,110 +64,233 @@
 }
 
 .dashboard-card {
-    background: white;
-    border-radius: 12px;
+    background: #ffffff;
+    border-radius: 14px;
     padding: 25px;
+
     display: flex;
     align-items: center;
     gap: 18px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
+
+.dashboard-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =========================
+   CARD ICON
+========================= */
 
 .card-icon {
     width: 60px;
     height: 60px;
+
     border-radius: 12px;
+
     display: flex;
     justify-content: center;
     align-items: center;
+
     background: #eef2ff;
+
     font-size: 28px;
+
+    flex-shrink: 0;
 }
+
+
+/* =========================
+   CARD CONTENT
+========================= */
 
 .dashboard-card p {
     margin: 0;
+
     color: #6b7280;
+
     font-size: 14px;
+    font-weight: 500;
 }
 
 .dashboard-card h2 {
-    margin: 5px 0 0;
-    font-size: 30px;
+    margin: 6px 0 0;
+
     color: #111827;
+
+    font-size: 30px;
+    font-weight: 700;
 }
 
 
-/* SECTIONS */
+/* =========================
+   SECTIONS
+========================= */
 
 .dashboard-section {
-    background: white;
-    border-radius: 12px;
+    background: #ffffff;
+
+    border-radius: 14px;
+
     padding: 25px;
+
     margin-bottom: 25px;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.06);
 }
 
 .section-title {
     margin-bottom: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .section-title h2 {
     margin: 0;
+
     color: #1f2937;
+
     font-size: 21px;
+    font-weight: 600;
 }
 
 
-/* TABLE */
+/* =========================
+   TABLE WRAPPER
+========================= */
 
 .dashboard-table-wrapper {
     width: 100%;
+
     overflow-x: auto;
 }
 
+
+/* =========================
+   TABLE
+========================= */
+
 .dashboard-table {
     width: 100%;
+
     border-collapse: collapse;
+
+    background: #ffffff;
+}
+
+.dashboard-table thead {
+    background: #f8fafc;
 }
 
 .dashboard-table th {
     text-align: left;
-    padding: 13px;
-    background: #f8fafc;
+
+    padding: 14px;
+
     color: #475569;
+
     font-size: 14px;
+    font-weight: 600;
+
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .dashboard-table td {
-    padding: 13px;
-    border-bottom: 1px solid #e5e7eb;
+    padding: 14px;
+
     color: #374151;
+
     font-size: 14px;
+
+    border-bottom: 1px solid #e5e7eb;
 }
 
-.dashboard-table tr:hover {
-    background: #f9fafb;
+.dashboard-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.dashboard-table tbody tr:hover {
+    background: #f8fafc;
 }
 
 
-/* EMPTY */
+/* =========================
+   EMPTY MESSAGE
+========================= */
 
 .empty-message {
     color: #6b7280;
+
     padding: 20px 0;
+
+    text-align: center;
 }
 
 
-/* RESPONSIVE */
+/* =========================
+   RESPONSIVE
+========================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
 
     .dashboard-stats {
         grid-template-columns: 1fr;
     }
 
+}
+
+
+@media (max-width: 768px) {
+
     .admin-dashboard {
         padding: 20px;
+    }
+
+    .dashboard-card {
+        padding: 20px;
+    }
+
+    .dashboard-section {
+        padding: 18px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 25px;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .admin-dashboard {
+        padding: 15px;
+    }
+
+    .dashboard-card {
+        gap: 12px;
+    }
+
+    .card-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 22px;
+    }
+
+    .dashboard-card h2 {
+        font-size: 25px;
     }
 
 }
