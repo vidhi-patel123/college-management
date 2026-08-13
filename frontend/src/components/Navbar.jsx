@@ -1,29 +1,44 @@
-import { useAuth } from "../auth/AuthContext";
+import React from "react";
+import { useNavigate } from "react-router-dom";
 
-export default function Navbar({ children }) {
-    const { user } = useAuth();
+export default function Navbar() {
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("token");
+
+        navigate("/login");
+    };
 
     return (
-        <header className="navbar">
+        <nav className="navbar">
 
-            <div>
-                <h3>College Management System</h3>
+            <div className="navbar-left">
+
+                <h2>
+                    College Management
+                </h2>
+
             </div>
+
 
             <div className="navbar-right">
 
-                <span>
-                    {user?.username}
+                <span className="admin-name">
+                    Admin
                 </span>
 
-                <span>
-                    {user?.role}
-                </span>
-
-                {children}
+                <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="logout-button"
+                >
+                    Logout
+                </button>
 
             </div>
 
-        </header>
+        </nav>
     );
 }

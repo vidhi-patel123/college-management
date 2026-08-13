@@ -1,24 +1,15 @@
-import Sidebar from "./Sidebar";
+import React from "react";
 import Navbar from "./Navbar";
-import NotificationBell from "./NotificationBell";
 
 export default function Layout({ children }) {
     return (
-        <div className="app-layout">
+        <div className="layout">
 
-            <Sidebar />
+            <Navbar />
 
-            <div className="main-area">
-
-                <Navbar>
-                    <NotificationBell />
-                </Navbar>
-
-                <main className="content">
-                    {children}
-                </main>
-
-            </div>
+            <main className="layout-content">
+                {children}
+            </main>
 
         </div>
     );

@@ -4,3 +4,6 @@ variables:
   - key: json_web_token_03h6
     secret: true
     disabled: false
+  - key: supabase_service_role_api_key_057k
+    secret: true
+    disabled: false

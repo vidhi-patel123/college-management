@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
+
 import api from "../../api/axios";
 import "./Login.css";
 
@@ -7,7 +9,7 @@ export default function Login() {
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
-        email: "",
+        username: "",
         password: "",
     });
 
@@ -15,6 +17,9 @@ export default function Login() {
     const [error, setError] = useState("");
     const [showPassword, setShowPassword] = useState(false);
 
+    // ============================================
+    // HANDLE INPUT CHANGE
+    // ============================================
     const handleChange = (event) => {
         const { name, value } = event.target;
 
@@ -24,50 +29,206 @@ export default function Login() {
         }));
     };
 
+    // ============================================
+    // LOGIN
+    // ============================================
     const handleSubmit = async (event) => {
         event.preventDefault();
 
         setError("");
 
-        if (!formData.email || !formData.password) {
-            setError("Please enter email and password.");
+        // Validate fields
+        if (!formData.username.trim()) {
+            setError("Please enter username.");
+            return;
+        }
+
+        if (!formData.password) {
+            setError("Please enter password.");
             return;
         }
 
         try {
             setLoading(true);
 
-            const response = await api.post("/auth/login", formData);
+            // Data sent to Flask
+            const loginData = {
+                username: formData.username.trim(),
+                password: formData.password,
+            };
+
+            console.log("Login request:", {
+                username: loginData.username,
+                password: "********",
+            });
+
+            // ========================================
+            // CALL FLASK LOGIN API
+            // ========================================
+            const response = await api.post(
+                "/auth/login",
+                loginData
+            );
 
             console.log("Login response:", response.data);
 
-            const token =
-                response.data.access_token ||
-                response.data.token;
+            // ========================================
+            // GET ACCESS TOKEN
+            // ========================================
+            const token = response.data?.access_token;
 
-            if (token) {
-                localStorage.setItem("access_token", token);
+            if (!token) {
+                setError(
+                    "Login successful, but access token was not returned."
+                );
+                return;
             }
 
-            const user = response.data.user;
+            // ========================================
+            // SAVE TOKEN
+            // ========================================
+            localStorage.setItem(
+                "access_token",
+                token
+            );
 
-            if (user?.role === "admin") {
-                navigate("/admin/dashboard");
-            } else if (user?.role === "teacher") {
-                navigate("/teacher/dashboard");
-            } else {
-                navigate("/student/dashboard");
+            // ========================================
+            // DECODE JWT
+            // ========================================
+            let decoded;
+
+            try {
+                decoded = jwtDecode(token);
+
+                console.log(
+                    "Decoded JWT:",
+                    decoded
+                );
+            } catch (decodeError) {
+                console.error(
+                    "JWT decode error:",
+                    decodeError
+                );
+
+                localStorage.removeItem(
+                    "access_token"
+                );
+
+                setError(
+                    "Invalid access token received from server."
+                );
+
+                return;
             }
+
+            // ========================================
+            // GET USER INFORMATION FROM JWT
+            // ========================================
+            const user = {
+                id: decoded.sub,
+                role: decoded.role,
+            };
+
+            console.log(
+                "Logged in user:",
+                user
+            );
+
+            // Save user information
+            localStorage.setItem(
+                "user",
+                JSON.stringify(user)
+            );
+
+            // ========================================
+            // ROLE BASED REDIRECTION
+            // ========================================
+
+            if (decoded.role === "admin") {
+                navigate("/admin/dashboard", {
+                    replace: true,
+                });
+
+                return;
+            }
+
+            if (decoded.role === "teacher") {
+                navigate("/teacher/dashboard", {
+                    replace: true,
+                });
+
+                return;
+            }
+
+            if (decoded.role === "student") {
+                navigate("/student/dashboard", {
+                    replace: true,
+                });
+
+                return;
+            }
+
+            // Unknown role
+            localStorage.removeItem(
+                "access_token"
+            );
+
+            localStorage.removeItem(
+                "user"
+            );
+
+            setError(
+                `Unknown user role: ${decoded.role || "not provided"}`
+            );
 
         } catch (error) {
-            console.error("Login error:", error);
+            console.error(
+                "Login error:",
+                error
+            );
 
-            if (error.response?.data?.message) {
-                setError(error.response.data.message);
-            } else if (error.response?.data?.error) {
-                setError(error.response.data.error);
+            console.error(
+                "HTTP status:",
+                error.response?.status
+            );
+
+            console.error(
+                "Backend response:",
+                error.response?.data
+            );
+
+            // ========================================
+            // BACKEND ERROR MESSAGE
+            // ========================================
+            const backendMessage =
+                error.response?.data?.message ||
+                error.response?.data?.msg ||
+                error.response?.data?.error;
+
+            if (backendMessage) {
+                setError(backendMessage);
+            } else if (
+                error.response?.status === 401
+            ) {
+                setError(
+                    "Invalid username or password."
+                );
+            } else if (
+                error.response?.status === 404
+            ) {
+                setError(
+                    "Login API endpoint was not found."
+                );
+            } else if (
+                error.response?.status === 422
+            ) {
+                setError(
+                    "Invalid login data sent to server."
+                );
             } else {
-                setError("Invalid email or password.");
+                setError(
+                    "Unable to connect to the server."
+                );
             }
 
         } finally {
@@ -75,12 +236,17 @@ export default function Login() {
         }
     };
 
+    // ============================================
+    // JSX
+    // ============================================
     return (
         <div className="login-page">
 
             <div className="login-container">
 
-                {/* Left Section */}
+                {/* ==================================
+                    LEFT BRAND SECTION
+                ================================== */}
                 <div className="login-brand">
 
                     <div className="brand-content">
@@ -95,31 +261,40 @@ export default function Login() {
                         </h1>
 
                         <p>
-                            Manage students, teachers, courses,
-                            attendance and academic activities
-                            from one place.
+                            Manage students, teachers,
+                            courses, attendance and
+                            academic activities from
+                            one place.
                         </p>
 
                         <div className="brand-features">
 
                             <div className="feature">
                                 <span>✓</span>
-                                <p>Student Management</p>
+                                <p>
+                                    Student Management
+                                </p>
                             </div>
 
                             <div className="feature">
                                 <span>✓</span>
-                                <p>Teacher Management</p>
+                                <p>
+                                    Teacher Management
+                                </p>
                             </div>
 
                             <div className="feature">
                                 <span>✓</span>
-                                <p>Attendance & Courses</p>
+                                <p>
+                                    Attendance & Courses
+                                </p>
                             </div>
 
                             <div className="feature">
                                 <span>✓</span>
-                                <p>Real-time Notifications</p>
+                                <p>
+                                    Real-time Notifications
+                                </p>
                             </div>
 
                         </div>
@@ -128,58 +303,85 @@ export default function Login() {
 
                 </div>
 
-                {/* Right Section */}
+                {/* ==================================
+                    RIGHT LOGIN SECTION
+                ================================== */}
                 <div className="login-form-section">
 
                     <div className="login-card">
 
+                        {/* Header */}
                         <div className="login-header">
 
-                            <h2>Welcome Back!</h2>
+                            <h2>
+                                Welcome Back!
+                            </h2>
 
                             <p>
-                                Sign in to access your account
+                                Sign in to access your
+                                account
                             </p>
 
                         </div>
 
+                        {/* Error */}
                         {error && (
                             <div className="login-error">
-                                <span>⚠</span>
-                                {error}
+
+                                <span>
+                                    ⚠
+                                </span>
+
+                                <span>
+                                    {error}
+                                </span>
+
                             </div>
                         )}
 
-                        <form onSubmit={handleSubmit}>
+                        {/* Login Form */}
+                        <form
+                            onSubmit={handleSubmit}
+                        >
 
-                            {/* Email */}
+                            {/* ==================================
+                                USERNAME
+                            ================================== */}
                             <div className="form-group">
 
-                                <label htmlFor="email">
-                                    Email Address
+                                <label htmlFor="username">
+                                    Username
                                 </label>
 
                                 <div className="input-wrapper">
 
                                     <span className="input-icon">
-                                        ✉
+                                        👤
                                     </span>
 
                                     <input
-                                        id="email"
-                                        type="email"
-                                        name="email"
-                                        placeholder="Enter your email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        autoComplete="email"
+                                        id="username"
+                                        type="text"
+                                        name="username"
+                                        placeholder="Enter your username"
+                                        value={
+                                            formData.username
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
+                                        autoComplete="username"
+                                        disabled={loading}
+                                        required
                                     />
 
                                 </div>
 
                             </div>
 
-                            {/* Password */}
+                            {/* ==================================
+                                PASSWORD
+                            ================================== */}
                             <div className="form-group">
 
                                 <label htmlFor="password">
@@ -201,9 +403,15 @@ export default function Login() {
                                         }
                                         name="password"
                                         placeholder="Enter your password"
-                                        value={formData.password}
-                                        onChange={handleChange}
+                                        value={
+                                            formData.password
+                                        }
+                                        onChange={
+                                            handleChange
+                                        }
                                         autoComplete="current-password"
+                                        disabled={loading}
+                                        required
                                     />
 
                                     <button
@@ -211,24 +419,31 @@ export default function Login() {
                                         className="password-toggle"
                                         onClick={() =>
                                             setShowPassword(
-                                                !showPassword
+                                                (previous) =>
+                                                    !previous
                                             )
                                         }
+                                        disabled={loading}
                                     >
-                                        {showPassword ? "🙈" : "👁"}
+                                        {showPassword
+                                            ? "🙈"
+                                            : "👁"}
                                     </button>
 
                                 </div>
 
                             </div>
 
-                            {/* Options */}
+                            {/* ==================================
+                                OPTIONS
+                            ================================== */}
                             <div className="login-options">
 
                                 <label className="remember-me">
 
                                     <input
                                         type="checkbox"
+                                        disabled={loading}
                                     />
 
                                     <span>
@@ -241,15 +456,20 @@ export default function Login() {
                                     type="button"
                                     className="forgot-password"
                                     onClick={() =>
-                                        navigate("/forgot-password")
+                                        navigate(
+                                            "/forgot-password"
+                                        )
                                     }
+                                    disabled={loading}
                                 >
                                     Forgot Password?
                                 </button>
 
                             </div>
 
-                            {/* Login Button */}
+                            {/* ==================================
+                                LOGIN BUTTON
+                            ================================== */}
                             <button
                                 type="submit"
                                 className="login-button"
@@ -259,12 +479,16 @@ export default function Login() {
                                 {loading ? (
                                     <>
                                         <span className="spinner"></span>
+
                                         Signing in...
                                     </>
                                 ) : (
                                     <>
                                         Sign In
-                                        <span>→</span>
+
+                                        <span>
+                                            →
+                                        </span>
                                     </>
                                 )}
 
@@ -272,15 +496,19 @@ export default function Login() {
 
                         </form>
 
+                        {/* Footer */}
                         <div className="login-footer">
+
                             <p>
-                                College Management System
+                                College Management
+                                System
                             </p>
 
                             <span>
-                                Secure access for Admin, Teachers
-                                & Students
+                                Secure access for Admin,
+                                Teachers & Students
                             </span>
+
                         </div>
 
                     </div>

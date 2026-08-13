@@ -1,6 +1,6 @@
 from flask import Flask
 from datetime import timedelta
-
+from flask_cors import CORS
 from config import Config
 
 from .extensions import (
@@ -33,6 +33,20 @@ def create_app():
     jwt.init_app(app)
 
     smorest_api.init_app(app)
+
+    CORS(
+        app,
+        resources={
+            r"/api/*": {
+                "origins": [
+                    "http://localhost:5173",
+                    "http://127.0.0.1:5173"
+                ]
+            }
+        },
+        supports_credentials=True
+    )
+
 
     # Import models
     from . import models

@@ -7,3 +7,6 @@ variables:
   - key: supabase_service_role_api_key_0udd
     secret: true
     disabled: false
+  - key: supabase_service_role_api_key_1dt3
+    secret: true
+    disabled: false

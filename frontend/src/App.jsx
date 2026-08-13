@@ -5,43 +5,29 @@ import {
     Navigate
 } from "react-router-dom";
 
-import Login from "./pages/auth/Login.jsx";
+import Login from "./pages/auth/Login";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ManageStudents from "./pages/admin/ManageStudents";
+import ManageTeachers from "./pages/admin/ManageTeachers";
 
-import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
-import ManageStudents from "./pages/admin/ManageStudents.jsx";
-import ManageTeachers from "./pages/admin/ManageTeachers.jsx";
+import StudentDashboard from "./pages/student/StudentDashboard";
+import StudentProfile from "./pages/student/StudentProfile";
 
-import StudentDashboard from "./pages/student/StudentDashboard.jsx";
-import StudentProfile from "./pages/student/StudentProfile.jsx";
-
-import TeacherDashboard from "./pages/teacher/TeacherDashboard.jsx";
-import TeacherProfile from "./pages/teacher/TeacherProfile.jsx";
+import TeacherDashboard from "./pages/teacher/TeacherDashboard";
+import TeacherProfile from "./pages/teacher/TeacherProfile";
 
 
-function App() {
+export default function App() {
+
     return (
+
         <BrowserRouter>
 
             <Routes>
 
                 {/* =========================
-                    DEFAULT
-                ========================== */}
-
-                <Route
-                    path="/"
-                    element={
-                        <Navigate
-                            to="/login"
-                            replace
-                        />
-                    }
-                />
-
-
-                {/* =========================
-                    AUTH
-                ========================== */}
+                    LOGIN
+                ========================= */}
 
                 <Route
                     path="/login"
@@ -51,7 +37,7 @@ function App() {
 
                 {/* =========================
                     ADMIN
-                ========================== */}
+                ========================= */}
 
                 <Route
                     path="/admin/dashboard"
@@ -71,7 +57,7 @@ function App() {
 
                 {/* =========================
                     STUDENT
-                ========================== */}
+                ========================= */}
 
                 <Route
                     path="/student/dashboard"
@@ -86,7 +72,7 @@ function App() {
 
                 {/* =========================
                     TEACHER
-                ========================== */}
+                ========================= */}
 
                 <Route
                     path="/teacher/dashboard"
@@ -100,8 +86,22 @@ function App() {
 
 
                 {/* =========================
+                    DEFAULT
+                ========================= */}
+
+                <Route
+                    path="/"
+                    element={
+                        <Navigate
+                            to="/login"
+                            replace
+                        />
+                    }
+                />
+
+                {/* =========================
                     UNKNOWN URL
-                ========================== */}
+                ========================= */}
 
                 <Route
                     path="*"
@@ -116,7 +116,6 @@ function App() {
             </Routes>
 
         </BrowserRouter>
+
     );
 }
-
-export default App;
