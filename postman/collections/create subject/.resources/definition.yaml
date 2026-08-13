@@ -1,0 +1,15 @@
+$kind: collection
+name: create subject
+variables:
+  - key: json_web_token_0udd
+    secret: true
+    disabled: false
+  - key: supabase_service_role_api_key_0e6c
+    secret: true
+    disabled: false
+  - key: supabase_service_role_api_key_0syf
+    secret: true
+    disabled: false
+  - key: supabase_service_role_api_key_0qq6
+    secret: true
+    disabled: false

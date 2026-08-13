@@ -1,0 +1,14 @@
+$kind: http-request
+name: New Request
+url: http://127.0.0.1:5000/api/v5/auth/login
+method: GET
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"student110\",\r
+
+    \    \"password\": \"Student@110\"\r
+
+    }"
+order: 4043594977627310

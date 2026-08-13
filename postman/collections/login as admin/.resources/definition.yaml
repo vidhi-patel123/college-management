@@ -1,0 +1,9 @@
+$kind: collection
+name: login as admin
+variables:
+  - key: supabase_service_role_api_key_0udd
+    secret: true
+    disabled: false
+  - key: json_web_token_0e6c
+    secret: true
+    disabled: false

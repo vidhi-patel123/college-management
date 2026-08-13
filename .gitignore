@@ -1,0 +1,13 @@
+.venv/
+.env
+
+.pytest_cache/
+.coverage
+
+instance/
+
+migrations/__pycache__/
+
+
+__pycache__/
+*.pyc

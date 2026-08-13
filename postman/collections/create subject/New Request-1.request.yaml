@@ -1,0 +1,20 @@
+$kind: http-request
+name: New Request
+url: http://127.0.0.1:5000/api/v1/subjects
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"code\": \"AI101\",\r
+
+    \    \"name\": \"Artificial Intelligence\",\r
+
+    \    \"credits\": 4\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{supabase_service_role_api_key_0e6c}}"
+order: 3377831630632862

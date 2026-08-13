@@ -1,0 +1,6 @@
+$kind: collection
+name: register as a student
+variables:
+  - key: json_web_token_03h6
+    secret: true
+    disabled: false

@@ -1,0 +1,26 @@
+$kind: http-request
+name: New Request
+url: " http://127.0.0.1:5000/api/v1/auth/register"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"vidhi p patel\",\r
+
+    \    \"email\": \"patelv@gmail.com\",\r
+
+    \    \"password\": \"Student@123\",\r
+
+    \    \"roll_number\": \"PP28\",\r
+
+    \    \"course\": \"AI Learning\",\r
+
+    \    \"semester\": \"3\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_03h6}}"
+order: 1786454454867

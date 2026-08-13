@@ -1,0 +1,16 @@
+$kind: http-request
+name: New Request
+url: http://127.0.0.1:5000/api/v1/users/5
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"ST3001\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{supabase_service_role_api_key_0e6c}}"
+order: 1786451172388
