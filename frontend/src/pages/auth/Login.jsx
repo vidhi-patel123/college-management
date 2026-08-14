@@ -144,6 +144,7 @@ export default function Login() {
             // ROLE BASED REDIRECTION
             // ========================================
 
+            // ADMIN
             if (decoded.role === "admin") {
                 navigate("/admin/dashboard", {
                     replace: true,
@@ -152,16 +153,20 @@ export default function Login() {
                 return;
             }
 
+
+            // TEACHER
             if (decoded.role === "teacher") {
-                navigate("/teacher/dashboard", {
+                navigate("/teacher/profile", {
                     replace: true,
                 });
 
                 return;
             }
 
+
+            // STUDENT
             if (decoded.role === "student") {
-                navigate("/student/dashboard", {
+                navigate("/student/profile", {
                     replace: true,
                 });
 

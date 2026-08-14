@@ -294,3 +294,274 @@
     }
 
 }
+
+/* =========================================================
+   ADMIN MODULES
+========================================================= */
+
+.admin-modules {
+    margin-top: 25px;
+    margin-bottom: 25px;
+
+    padding: 25px;
+
+    border-radius: 18px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 8px 25px rgba(
+            15,
+            23,
+            42,
+            0.08
+        );
+}
+
+
+/* =========================================================
+   SECTION TITLE
+========================================================= */
+
+.section-title {
+    margin-bottom: 20px;
+}
+
+.section-title h2 {
+    margin: 0;
+
+    color: #172554;
+
+    font-size: 20px;
+}
+
+.section-title p {
+    margin: 6px 0 0;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   MODULE GRID
+========================================================= */
+
+.module-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, 1fr);
+
+    gap: 20px;
+
+}
+
+
+/* =========================================================
+   MODULE CARD
+========================================================= */
+
+.module-card {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 18px;
+
+    padding: 22px;
+
+    border-radius: 16px;
+
+    border: 1px solid #e2e8f0;
+
+    background: #f8fafc;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+
+.module-card:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 10px 25px rgba(
+            15,
+            23,
+            42,
+            0.10
+        );
+
+}
+
+
+/* =========================================================
+   MODULE ICON
+========================================================= */
+
+.module-icon {
+
+    width: 55px;
+
+    min-width: 55px;
+
+    height: 55px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 14px;
+
+    background: #e0e7ff;
+
+    font-size: 27px;
+
+}
+
+
+/* =========================================================
+   STUDENT ICON
+========================================================= */
+
+.student-icon {
+
+    background: #e0e7ff;
+
+}
+
+
+/* =========================================================
+   TEACHER ICON
+========================================================= */
+
+.teacher-icon {
+
+    background: #dcfce7;
+
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.module-content {
+
+    flex: 1;
+
+}
+
+
+.module-content h3 {
+
+    margin: 0 0 7px;
+
+    color: #172554;
+
+    font-size: 18px;
+
+}
+
+
+.module-content p {
+
+    margin: 0 0 12px;
+
+    color: #64748b;
+
+    font-size: 13px;
+
+    line-height: 1.5;
+
+}
+
+
+.module-content strong {
+
+    color: #334155;
+
+    font-size: 13px;
+
+}
+
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+.module-card button {
+
+    align-self: center;
+
+    padding: 10px 15px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: #1e3a8a;
+
+    color: white;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+
+}
+
+
+.module-card button:hover {
+
+    background: #172554;
+
+    transform: translateY(-1px);
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .module-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .module-card {
+
+        flex-direction: column;
+
+    }
+
+    .module-card button {
+
+        width: 100%;
+
+    }
+
+}

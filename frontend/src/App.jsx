@@ -2,19 +2,45 @@ import {
     BrowserRouter,
     Routes,
     Route,
-    Navigate
+    Navigate,
 } from "react-router-dom";
 
+
+// ============================================
+// AUTH
+// ============================================
+
 import Login from "./pages/auth/Login";
+
+
+// ============================================
+// ADMIN
+// ============================================
+
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ManageStudents from "./pages/admin/ManageStudents";
 import ManageTeachers from "./pages/admin/ManageTeachers";
 
-import StudentDashboard from "./pages/student/StudentDashboard";
+
+// ============================================
+// STUDENT
+// ============================================
+
 import StudentProfile from "./pages/student/StudentProfile";
 
-import TeacherDashboard from "./pages/teacher/TeacherDashboard";
+
+// ============================================
+// TEACHER
+// ============================================
+
 import TeacherProfile from "./pages/teacher/TeacherProfile";
+
+
+// ============================================
+// PROTECTED ROUTE
+// ============================================
+
+import ProtectedRoute from "./components/ProtectedRoute";
 
 
 export default function App() {
@@ -25,69 +51,118 @@ export default function App() {
 
             <Routes>
 
-                {/* =========================
+
+                {/* ========================================
                     LOGIN
-                ========================= */}
+                ======================================== */}
 
                 <Route
                     path="/login"
-                    element={<Login />}
+                    element={
+                        <Login />
+                    }
                 />
 
 
-                {/* =========================
-                    ADMIN
-                ========================= */}
+                {/* ========================================
+                    ADMIN DASHBOARD
+
+                    ONLY ADMIN
+                ======================================== */}
 
                 <Route
                     path="/admin/dashboard"
-                    element={<AdminDashboard />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["admin"]}
+                        >
+                            <AdminDashboard />
+                        </ProtectedRoute>
+                    }
                 />
+
+
+                {/* ========================================
+                    ADMIN - STUDENTS
+
+                    ONLY ADMIN
+                ======================================== */}
 
                 <Route
                     path="/admin/students"
-                    element={<ManageStudents />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["admin"]}
+                        >
+                            <ManageStudents />
+                        </ProtectedRoute>
+                    }
                 />
+
+
+                {/* ========================================
+                    ADMIN - TEACHERS
+
+                    ONLY ADMIN
+                ======================================== */}
 
                 <Route
                     path="/admin/teachers"
-                    element={<ManageTeachers />}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={["admin"]}
+                        >
+                            <ManageTeachers />
+                        </ProtectedRoute>
+                    }
                 />
 
 
-                {/* =========================
-                    STUDENT
-                ========================= */}
+                {/* ========================================
+                    TEACHER PROFILE
+
+                    TEACHER + ADMIN
+                ======================================== */}
 
                 <Route
-                    path="/student/dashboard"
-                    element={<StudentDashboard />}
-                />
-
-                {/* <Route
-                    path="/student/profile"
-                    element={<StudentProfile />}
-                /> */}
-
-
-                {/* =========================
-                    TEACHER
-                ========================= */}
-
-                <Route
-                    path="/teacher/dashboard"
-                    element={<TeacherDashboard />}
-                />
-
-                {/* <Route
                     path="/teacher/profile"
-                    element={<TeacherProfile />}
-                /> */}
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "teacher",
+                                "admin"
+                            ]}
+                        >
+                            <TeacherProfile />
+                        </ProtectedRoute>
+                    }
+                />
 
 
-                {/* =========================
-                    DEFAULT
-                ========================= */}
+                {/* ========================================
+                    STUDENT PROFILE
+
+                    STUDENT + ADMIN
+                ======================================== */}
+
+                <Route
+                    path="/student/profile"
+                    element={
+                        <ProtectedRoute
+                            allowedRoles={[
+                                "student",
+                                "admin"
+                            ]}
+                        >
+                            <StudentProfile />
+                        </ProtectedRoute>
+                    }
+                />
+
+
+                {/* ========================================
+                    ROOT
+                ======================================== */}
 
                 <Route
                     path="/"
@@ -99,9 +174,10 @@ export default function App() {
                     }
                 />
 
-                {/* =========================
+
+                {/* ========================================
                     UNKNOWN URL
-                ========================= */}
+                ======================================== */}
 
                 <Route
                     path="*"
@@ -116,6 +192,5 @@ export default function App() {
             </Routes>
 
         </BrowserRouter>
-
     );
 }

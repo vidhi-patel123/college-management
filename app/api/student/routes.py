@@ -6,7 +6,11 @@ from flask_jwt_extended import get_jwt_identity
 from sqlalchemy import select
 
 from ...extensions import db
-from ...models import StudentProfile
+
+from ...models import (
+    User,
+    StudentProfile,
+)
 
 from .schemas import (
     StudentSchema,
@@ -15,6 +19,10 @@ from .schemas import (
 
 from ...auth import role_required
 
+
+# ============================================================
+# BLUEPRINT
+# ============================================================
 
 blp = Blueprint(
     "students",
@@ -31,7 +39,10 @@ blp = Blueprint(
 @blp.route("/")
 class StudentList(MethodView):
 
-    @role_required("admin", "teacher")
+    @role_required(
+        "admin",
+        "teacher"
+    )
     @blp.response(
         200,
         StudentSchema(many=True)
@@ -40,7 +51,9 @@ class StudentList(MethodView):
 
         students = db.session.scalars(
             select(StudentProfile)
-            .order_by(StudentProfile.id)
+            .order_by(
+                StudentProfile.id
+            )
         ).all()
 
         return students
@@ -48,6 +61,11 @@ class StudentList(MethodView):
 
 # ============================================================
 # GET CURRENT LOGGED-IN STUDENT
+#
+# GET:
+# /api/v1/students/me
+#
+# Student can access ONLY their own profile.
 # ============================================================
 
 @blp.route("/me")
@@ -60,13 +78,31 @@ class MyStudentProfile(MethodView):
     )
     def get(self):
 
-        # JWT identity contains User.id
-        current_user_id = int(
-            get_jwt_identity()
-        )
+        # ----------------------------------------------------
+        # GET USER ID FROM JWT
+        # ----------------------------------------------------
 
-        # Find StudentProfile belonging to
-        # the logged-in User
+        identity = get_jwt_identity()
+
+        try:
+
+            current_user_id = int(identity)
+
+        except (
+            TypeError,
+            ValueError
+        ):
+
+            abort(
+                401,
+                message="Invalid user identity."
+            )
+
+
+        # ----------------------------------------------------
+        # FIND STUDENT PROFILE
+        # ----------------------------------------------------
+
         student = db.session.scalar(
             select(StudentProfile)
             .where(
@@ -75,6 +111,11 @@ class MyStudentProfile(MethodView):
             )
         )
 
+
+        # ----------------------------------------------------
+        # PROFILE NOT FOUND
+        # ----------------------------------------------------
+
         if not student:
 
             abort(
@@ -82,19 +123,31 @@ class MyStudentProfile(MethodView):
                 message="Student profile not found."
             )
 
+
+        # ----------------------------------------------------
+        # RETURN PROFILE
+        # ----------------------------------------------------
+
         return student
 
 
 # ============================================================
-# GET / UPDATE STUDENT BY STUDENT PROFILE ID
+# GET / UPDATE STUDENT
+#
+# GET:
+# /api/v1/students/<student_id>
+#
+# PATCH:
+# /api/v1/students/<student_id>
 # ============================================================
 
 @blp.route("/<int:student_id>")
 class StudentDetail(MethodView):
 
-    # --------------------------------------------------------
+
+    # ========================================================
     # GET STUDENT
-    # --------------------------------------------------------
+    # ========================================================
 
     @role_required(
         "admin",
@@ -105,12 +158,20 @@ class StudentDetail(MethodView):
         200,
         StudentSchema
     )
-    def get(self, student_id):
+    def get(
+        self,
+        student_id
+    ):
+
+        # ----------------------------------------------------
+        # FIND STUDENT
+        # ----------------------------------------------------
 
         student = db.session.get(
             StudentProfile,
             student_id
         )
+
 
         if not student:
 
@@ -119,51 +180,78 @@ class StudentDetail(MethodView):
                 message="Student not found."
             )
 
-        current_user_id = int(
-            get_jwt_identity()
-        )
 
-        # Get role from the StudentProfile relationship
-        current_user = student.user
+        # ----------------------------------------------------
+        # GET CURRENT USER
+        # ----------------------------------------------------
 
-        # If logged-in user is a student,
-        # they should only access their own profile.
-        if (
-            current_user_id != student.user_id
+        identity = get_jwt_identity()
+
+        try:
+
+            current_user_id = int(identity)
+
+        except (
+            TypeError,
+            ValueError
         ):
 
-            # We need to check whether the
-            # logged-in user is admin/teacher.
-            from ...models import User
-
-            logged_in_user = db.session.get(
-                User,
-                current_user_id
+            abort(
+                401,
+                message="Invalid user identity."
             )
 
-            if not logged_in_user:
 
-                abort(
-                    401,
-                    message="User not found."
-                )
+        # ----------------------------------------------------
+        # GET LOGGED-IN USER
+        # ----------------------------------------------------
 
-            if logged_in_user.role not in (
-                "admin",
-                "teacher"
-            ):
+        logged_in_user = db.session.get(
+            User,
+            current_user_id
+        )
+
+
+        if not logged_in_user:
+
+            abort(
+                401,
+                message="User not found."
+            )
+
+
+        # ----------------------------------------------------
+        # STUDENT
+        #
+        # Student can only see their own profile.
+        # ----------------------------------------------------
+
+        if logged_in_user.role == "student":
+
+            if student.user_id != current_user_id:
 
                 abort(
                     403,
-                    message="You can only access your own profile."
+                    message=(
+                        "You can only access your own profile."
+                    )
                 )
+
+
+        # ----------------------------------------------------
+        # ADMIN / TEACHER
+        #
+        # They can access any student profile.
+        # ----------------------------------------------------
 
         return student
 
 
-    # --------------------------------------------------------
-    # PATCH STUDENT
-    # --------------------------------------------------------
+    # ========================================================
+    # UPDATE STUDENT
+    #
+    # Only admin can update.
+    # ========================================================
 
     @role_required("admin")
     @blp.arguments(
@@ -179,10 +267,15 @@ class StudentDetail(MethodView):
         student_id
     ):
 
+        # ----------------------------------------------------
+        # FIND STUDENT
+        # ----------------------------------------------------
+
         student = db.session.get(
             StudentProfile,
             student_id
         )
+
 
         if not student:
 
@@ -191,9 +284,10 @@ class StudentDetail(MethodView):
                 message="Student not found."
             )
 
-        # ------------------------------------------
-        # Roll Number
-        # ------------------------------------------
+
+        # ====================================================
+        # ROLL NUMBER
+        # ====================================================
 
         if "roll_number" in data:
 
@@ -208,6 +302,7 @@ class StudentDetail(MethodView):
                 )
             )
 
+
             if existing:
 
                 abort(
@@ -215,26 +310,43 @@ class StudentDetail(MethodView):
                     message="Roll number already exists."
                 )
 
+
             student.roll_number = (
                 data["roll_number"]
             )
 
-        # ------------------------------------------
-        # Course
-        # ------------------------------------------
+
+        # ====================================================
+        # COURSE
+        # ====================================================
 
         if "course" in data:
 
-            student.course = data["course"]
+            student.course = (
+                data["course"]
+            )
 
-        # ------------------------------------------
-        # Semester
-        # ------------------------------------------
+
+        # ====================================================
+        # SEMESTER
+        # ====================================================
 
         if "semester" in data:
 
-            student.semester = data["semester"]
+            student.semester = (
+                data["semester"]
+            )
+
+
+        # ====================================================
+        # SAVE
+        # ====================================================
 
         db.session.commit()
+
+
+        # ====================================================
+        # RETURN UPDATED STUDENT
+        # ====================================================
 
         return student
