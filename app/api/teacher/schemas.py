@@ -1,7 +1,6 @@
-from marshmallow import Schema, fields
+from marshmallow import Schema, fields, validate
 
 from ..users.schemas import UserSchema
-
 
 class TeacherSchema(Schema):
 
@@ -19,10 +18,34 @@ class TeacherSchema(Schema):
             "id",
             "username",
             "email",
-            "role"
+            "role",
+            "is_active"
         )
     )
 
+class TeacherCreateSchema(Schema):
+
+    username = fields.Str(
+        required=True
+    )
+
+    email = fields.Email(
+        required=True
+    )
+
+    password = fields.Str(
+        required=True,
+        load_only=True,
+        validate=validate.Length(min=6)
+    )
+
+    employee_id = fields.Str(
+        required=True
+    )
+
+    department = fields.Str(
+        required=True
+    )
 
 class TeacherUpdateSchema(Schema):
 

@@ -13,6 +13,8 @@ class UserSchema(Schema):
 
     role = fields.Str()
 
+    is_active = fields.Bool()
+
     created_at = fields.DateTime(
         dump_only=True
     )
@@ -47,6 +49,10 @@ class CreateUserSchema(Schema):
         )
     )
 
+    employee_id = fields.Str()
+    
+    department = fields.Str()
+
     roll_number = fields.Str()
 
     course = fields.Str()
@@ -57,11 +63,6 @@ class CreateUserSchema(Schema):
             max=12
         )
     )
-
-    employee_id = fields.Str()
-
-    department = fields.Str()
-
 
 class UpdateUserSchema(Schema):
 
@@ -80,6 +81,8 @@ class UpdateUserSchema(Schema):
             min=6
         )
     )
+
+    is_active = fields.Bool()
 
     roll_number = fields.Str()
 

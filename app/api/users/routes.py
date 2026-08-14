@@ -4,7 +4,7 @@ from flask_smorest import Blueprint, abort
 from sqlalchemy import select
 
 from werkzeug.security import generate_password_hash
-
+from flask_jwt_extended import get_jwt_identity
 from ...extensions import db
 from ...models import (
     User,
@@ -54,12 +54,13 @@ class UserList(MethodView):
                         message=f"{field} is required for student."
                     )
 
-        if data["role"] == "teacher":
+            if data["role"] == "teacher":
 
-            required_fields = [
-                "employee_id",
-                "department"
-            ]
+                if not data.get("employee_id"):
+                    abort(
+                        400,
+                        message="employee_id is required for teacher."
+                    )
 
             for field in required_fields:
 
@@ -211,6 +212,19 @@ class UserDetail(MethodView):
                 data["password"]
             )
 
+        if "is_active" in data:
+
+            # Admin cannot deactivate itself
+            current_user_id = int(get_jwt_identity())
+
+            if current_user_id == user_id:
+                abort(
+                    400,
+                    message="You cannot deactivate your own account."
+                )
+
+            user.is_active = data["is_active"]
+
         if user.role == "student":
 
             profile = db.session.scalar(
@@ -245,6 +259,65 @@ class UserDetail(MethodView):
 
                 if "department" in data:
                     profile.department = data["department"]
+
+        db.session.commit()
+
+        return user
+
+    @role_required("admin")
+    def delete(self, user_id):
+
+        user = db.session.get(
+            User,
+            user_id
+        )
+
+        if not user:
+            abort(
+                404,
+                message="User not found."
+            )
+
+        if user.role != "student":
+            abort(
+                400,
+                message="Only students can be removed here."
+            )
+
+        db.session.delete(user)
+
+        db.session.commit()
+
+        return {
+            "message": "Student removed successfully."
+        }, 200
+
+
+@blp.route("/<int:user_id>/status")
+class UserStatus(MethodView):
+
+    @role_required("admin")
+    @blp.response(200, UserSchema)
+    def patch(self, user_id):
+
+        user = db.session.get(
+            User,
+            user_id
+        )
+
+        if not user:
+            abort(
+                404,
+                message="User not found."
+            )
+
+        if user.role not in ("student", "teacher"):
+            abort(
+                400,
+                message="Only students and teachers can be activated or deactivated here."
+            )
+
+        user.is_active = not user.is_active
 
         db.session.commit()
 

@@ -48,11 +48,11 @@ class TeacherProfile(db.Model):
     )
 
     teaching_assignments: Mapped[
-    list["TeachingAssignment"]
-] = relationship(
-    "TeachingAssignment",
-    primaryjoin="TeacherProfile.user_id == foreign(TeachingAssignment.teacher_id)",
-    foreign_keys="TeachingAssignment.teacher_id",
-    back_populates="teacher",
-    cascade="all, delete-orphan"
-)
+        list["TeachingAssignment"]
+    ] = relationship(
+        "TeachingAssignment",
+        primaryjoin="TeacherProfile.user_id == foreign(TeachingAssignment.teacher_id)",
+        foreign_keys="TeachingAssignment.teacher_id",
+        back_populates="teacher",
+        cascade="all, delete-orphan"
+    )

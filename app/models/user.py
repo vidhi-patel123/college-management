@@ -1,11 +1,14 @@
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING
+from sqlalchemy import Boolean
+from werkzeug.security import generate_password_hash
 
 from sqlalchemy import (
     String,
     Integer,
     DateTime,
     CheckConstraint,
+    Boolean,
 )
 
 from sqlalchemy.orm import (
@@ -53,6 +56,12 @@ class User(db.Model):
         default="student"
     )
 
+    is_active: Mapped[bool] = mapped_column(
+        Boolean,
+        default=True,
+        nullable=False
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
@@ -79,3 +88,6 @@ class User(db.Model):
         uselist=False,
         cascade="all, delete-orphan"
     )
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)

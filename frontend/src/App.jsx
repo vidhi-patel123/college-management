@@ -64,10 +64,10 @@ export default function App() {
                     element={<StudentDashboard />}
                 />
 
-                <Route
+                {/* <Route
                     path="/student/profile"
                     element={<StudentProfile />}
-                />
+                /> */}
 
 
                 {/* =========================
@@ -79,10 +79,10 @@ export default function App() {
                     element={<TeacherDashboard />}
                 />
 
-                <Route
+                {/* <Route
                     path="/teacher/profile"
                     element={<TeacherProfile />}
-                />
+                /> */}
 
 
                 {/* =========================

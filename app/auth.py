@@ -20,23 +20,38 @@ def get_current_user():
 
 
 def role_required(*allowed_roles):
+
     def decorator(function):
+
         @wraps(function)
         def wrapper(*args, **kwargs):
 
             verify_jwt_in_request()
 
-            claims = get_jwt()
+            user = get_current_user()
 
-            role = claims.get("role")
+            if not user:
+                abort(
+                    401,
+                    message="User not found."
+                )
 
-            if role not in allowed_roles:
+            if not user.is_active:
+                abort(
+                    403,
+                    message="Your account has been deactivated."
+                )
+
+            if user.role not in allowed_roles:
                 abort(
                     403,
                     message="You do not have permission for this operation."
                 )
 
-            return function(*args, **kwargs)
+            return function(
+                *args,
+                **kwargs
+            )
 
         return wrapper
 

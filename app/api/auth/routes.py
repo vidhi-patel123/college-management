@@ -131,6 +131,12 @@ class Login(MethodView):
                 message="Invalid username or password."
             )
 
+        if not user.is_active:
+            abort(
+                403,
+                message="Your account has been deactivated. Please contact the administrator."
+            )
+
         access_token = create_access_token(
             identity=str(user.id),
             additional_claims={

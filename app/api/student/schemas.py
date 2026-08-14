@@ -13,7 +13,12 @@ class StudentSchema(Schema):
 
     course = fields.Str()
 
-    semester = fields.Int()
+    semester = fields.Int(
+        validate=validate.Range(
+            min=1,
+            max=12
+        )
+    )
 
     user = fields.Nested(
         UserSchema,
@@ -21,7 +26,8 @@ class StudentSchema(Schema):
             "id",
             "username",
             "email",
-            "role"
+            "role",
+            "is_active"
         )
     )
 
