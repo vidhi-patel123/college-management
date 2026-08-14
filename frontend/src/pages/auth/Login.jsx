@@ -499,6 +499,32 @@ export default function Login() {
 
                             </button>
 
+                            {/* ==================================
+                                DASHBOARD QUICK LINKS
+                            ================================== */}
+                            <div className="dashboard-links">
+
+                                <button
+                                    type="button"
+                                    className="dashboard-link student-link"
+                                    onClick={() => navigate("/student/profile")}
+                                    disabled={loading}
+                                >
+                                    🎓 Student Dashboard
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="dashboard-link teacher-link"
+                                    onClick={() => navigate("/teacher/profile")}
+                                    disabled={loading}
+                                >
+                                    👨‍🏫 Teacher Dashboard
+                                </button>
+
+                            </div>
+                            
+
                         </form>
 
                         {/* Footer */}
